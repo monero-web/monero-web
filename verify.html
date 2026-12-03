@@ -200,7 +200,7 @@ footer p{font-size:.7rem;color:var(--text-dim)}
           </div>
 
           <div class="input-group" id="bip39-pass-group" style="display:none">
-            <label>BIP-39 Passphrase <span class="hint">Optional · only for 12-word seeds</span></label>
+            <label>BIP-39 Passphrase <span class="hint">Optional · BIP-39 (12–24 word) seeds only</span></label>
             <input type="password" id="bip39-pass" placeholder="Leave empty if you didn't set one" autocomplete="off" spellcheck="false" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text);outline:none">
           </div>
 
@@ -331,9 +331,9 @@ footer p{font-size:.7rem;color:var(--text-dim)}
           <div class="result-match info" id="result-format"></div>
 
           <div class="result-card" id="res-mnemonic-card" style="display:none;border-color:rgba(255,102,0,0.2);background:rgba(255,102,0,0.04)">
-            <div class="result-label" style="color:var(--xmr)">Recovered 25-word Mnemonic <button class="copy-btn" data-target="res-mnemonic">Copy</button></div>
-            <div class="result-value" id="res-mnemonic" style="font-size:.78rem;line-height:1.9;color:var(--text);word-spacing:.15em"></div>
-            <div style="font-size:.7rem;color:var(--text-dim);margin-top:8px;line-height:1.5">The standard Monero 25-word phrase is a reversible encoding of your spend key — write this down for backup.</div>
+            <div class="result-label" style="color:var(--xmr)"><span id="res-mnemonic-title">Recovered 25-word Mnemonic</span> <button class="copy-btn" data-target="res-mnemonic">Copy</button></div>
+            <div class="result-value" id="res-mnemonic" style="font-size:.78rem;line-height:1.9;color:var(--text);word-spacing:.15em;word-break:normal;overflow-wrap:break-word"></div>
+            <div id="res-mnemonic-note" style="font-size:.7rem;color:var(--text-dim);margin-top:8px;line-height:1.5">The standard Monero 25-word phrase is a reversible encoding of your spend key — write this down for backup.</div>
           </div>
           <div class="result-card">
             <div class="result-label">Monero Address <button class="copy-btn" data-target="res-address">Copy</button></div>

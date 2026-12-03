@@ -30,6 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const formats = {
     12: { name:'BIP-39',          cls:'mymonero', icon:'◇' },
+    15: { name:'BIP-39',          cls:'mymonero', icon:'◇' },
+    18: { name:'BIP-39',          cls:'mymonero', icon:'◇' },
+    21: { name:'BIP-39',          cls:'mymonero', icon:'◇' },
+    24: { name:'BIP-39',          cls:'mymonero', icon:'◇' },
     13: { name:'MyMonero Legacy', cls:'mymonero', icon:'◈' },
     16: { name:'Polyseed',        cls:'mymonero', icon:'◉' },
     25: { name:'Monero Standard', cls:'standard', icon:'◆' },
@@ -117,9 +121,9 @@ document.addEventListener('DOMContentLoaded', () => {
         btnSeed.disabled = false;
       }
     }
-    // BIP-39 passphrase row only shown for 12-word seeds
+    // BIP-39 passphrase row only shown for BIP-39 word counts
     document.getElementById('bip39-pass-group').style.display =
-      (count === 12) ? 'block' : 'none';
+      (fmt && fmt.name === 'BIP-39') ? 'block' : 'none';
   }
   seedInput.addEventListener('input', refreshDeriveBtn);
 
@@ -324,12 +328,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ─── SHOW RESULTS ───
   function showResults(keys) {
-    // Reveal the recovered mnemonic card only when we have one (spend-key
-    // import paths attach it; BIP-39 / polyseed / MyMonero don't because
-    // those formats are one-way and can't be reconstructed from the keys)
+    // Reveal the 25-word mnemonic card when we have one. Spend-key imports
+    // attach it; for BIP-39 and Polyseed we encode the spend key as a
+    // standard 25-word seed (restores the same address in Feather / GUI /
+    // CLI). MyMonero 13-word is excluded — see MoneroKeys.canExport25.
     const mnemCard = document.getElementById('res-mnemonic-card');
-    if (keys.mnemonic && keys.wordCount === 25) {
-      document.getElementById('res-mnemonic').textContent = keys.mnemonic;
+    let exportMnemonic = (keys.mnemonic && keys.wordCount === 25) ? keys.mnemonic : null;
+    const isConverted = !exportMnemonic && (keys.seedFormat === 'bip39' || keys.seedFormat === 'polyseed');
+    if (isConverted && keys.privateSpendKeyHex && MoneroKeys.mnemonicFromSpendKey) {
+      try { exportMnemonic = MoneroKeys.mnemonicFromSpendKey(keys.privateSpendKeyHex, 'english'); }
+      catch (e) { exportMnemonic = null; }
+    }
+    if (exportMnemonic) {
+      document.getElementById('res-mnemonic').textContent = exportMnemonic;
+      const titleEl = document.getElementById('res-mnemonic-title');
+      const noteEl  = document.getElementById('res-mnemonic-note');
+      if (isConverted) {
+        const fmtName = keys.seedFormat === 'polyseed' ? 'Polyseed' : 'BIP-39';
+        if (titleEl) titleEl.textContent = '25-word Monero Seed (same wallet)';
+        if (noteEl) noteEl.textContent =
+          'The same wallet as your ' + fmtName + ' phrase, written as a standard 25-word Monero seed. ' +
+          'Use it to restore in Feather, Cake, the official GUI/CLI or any wallet that takes 25 words. ' +
+          'Keep your original ' + fmtName + ' phrase too' +
+          (keys.seedFormat === 'polyseed' ? ' — it also stores your wallet’s birthday.' : '.') +
+          ' Set a restore height from before your first transaction, or the wallet will scan from the beginning.';
+      } else {
+        if (titleEl) titleEl.textContent = 'Recovered 25-word Mnemonic';
+        if (noteEl) noteEl.textContent = 'The standard Monero 25-word phrase is a reversible encoding of your spend key — write this down for backup.';
+      }
       mnemCard.style.display = 'block';
     } else {
       mnemCard.style.display = 'none';

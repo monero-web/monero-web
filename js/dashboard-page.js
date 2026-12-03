@@ -144,17 +144,44 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('key-pub-spend').textContent = walletKeys.publicSpendKeyHex || '— not available (watch-only) —';
   document.getElementById('key-pub-view').textContent = walletKeys.publicViewKeyHex;
 
-  // ─── Seed phrase recovery ───
-  // For 25-word standard seeds, the mnemonic is a reversible encoding of
-  // the spend key. Reconstruct it so users can see/backup their seed.
-  // For BIP-39, polyseed, and MyMonero seeds this isn't possible (one-way KDFs).
+  // ─── Seed phrase recovery / 25-word export ───
+  // The standard 25-word mnemonic is a reversible encoding of the spend key.
+  // For 25-word imports this reconstructs the user's own seed. For BIP-39
+  // and Polyseed it's a 25-word export of the SAME wallet: those formats
+  // derive the view key from the spend key the standard way, so the 25
+  // words restore the same address in Feather / GUI / CLI (GitHub issue #3).
+  // MyMonero 13-word is excluded: real MyMonero derives its view key from
+  // the un-reduced seed hash, so a 25-word export would be a different wallet.
   (function showMnemonic () {
     if (isWatchOnly || !walletKeys.privateSpendKeyHex) return;
-    // Only show for 25-word standard seeds. BIP-39, polyseed, and MyMonero
-    // seeds use one-way KDFs — reconstructing a mnemonic from the spend key
-    // would produce a DIFFERENT (wrong) 25-word seed.
     var fmt = walletKeys.seedFormat;
-    if (fmt && fmt !== 'standard') return;
+    if (fmt && fmt !== 'standard' && fmt !== 'bip39' && fmt !== 'polyseed') return;
+    var isConverted = (fmt === 'bip39' || fmt === 'polyseed');
+    if (isConverted) {
+      var fmtName = fmt === 'polyseed' ? 'Polyseed' : 'BIP-39';
+      // Best restore-height hint we have: the user's wallet-age pick, or the
+      // Polyseed birthday (same checkpoint estimate as the LWS import below).
+      var rh = 0;
+      if (typeof walletKeys.restoreHeight === 'number' && walletKeys.restoreHeight > 0) {
+        rh = walletKeys.restoreHeight;
+      } else if (fmt === 'polyseed' && typeof walletKeys.birthday === 'number') {
+        var bts = 1635768000 + walletKeys.birthday * 2629746;
+        rh = Math.max(0, Math.floor(3651000 - (Date.UTC(2026, 3, 13) / 1000 - bts) / 120));
+      }
+      var title = document.getElementById('mnemonic-title');
+      if (title) title.textContent = '25-word Monero Seed (same wallet)';
+      var note = document.getElementById('mnemonic-note');
+      if (note) {
+        note.textContent =
+          'The same wallet as your ' + fmtName + ' phrase, written as a standard 25-word Monero seed — ' +
+          'use it to restore in Feather, Cake, the official GUI/CLI or any wallet that takes 25 words. ' +
+          'Keep your original ' + fmtName + ' phrase too. ' +
+          (rh > 0
+            ? 'When restoring, use restore height ' + rh.toLocaleString() + ' (or earlier).'
+            : 'When restoring, set a restore height from before your first transaction, or the wallet will scan from the beginning.');
+        note.style.display = '';
+      }
+    }
     var mnemonic = walletKeys.mnemonic || null;
     if (!mnemonic && typeof MoneroWordList !== 'undefined' && MoneroWordList.isLoaded('english')) {
       try {

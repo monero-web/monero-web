@@ -147,7 +147,7 @@ const MoneroKeys = (function () {
     } else {
       throw new Error(
         `Unsupported word count for sync derivation: ${count}. ` +
-        `12-word (BIP-39) and 16-word (Polyseed) seeds use async key ` +
+        `BIP-39 (12/15/18/21/24-word) and 16-word (Polyseed) seeds use async key ` +
         `derivation — call MoneroKeys.deriveFromAnyMnemonic() instead.`
       );
     }
@@ -168,8 +168,9 @@ const MoneroKeys = (function () {
     const result = deriveFromSeed(seedBytes, network);
     // The 25-word standard Monero mnemonic is a reversible encoding of the
     // 32-byte spend key, so we can reconstruct it whenever the supplied wordlist
-    // is available. (This is NOT possible for BIP-39, MyMonero 13-word, or
-    // polyseed seeds — those go through one-way KDFs.)
+    // is available. (The ORIGINAL BIP-39, MyMonero or Polyseed phrase can't be
+    // recovered from a key — those go through one-way KDFs. A 25-word export
+    // of the same wallet is possible for some formats: see canExport25.)
     try {
       const wlLang = lang || 'english';
       if (typeof MoneroWordList !== 'undefined' && MoneroWordList.isLoaded(wlLang)) {
@@ -286,14 +287,42 @@ const MoneroKeys = (function () {
   /**
    * Universal async dispatcher: picks the right derivation path from
    * the word count.
-   *   12 → BIP-39  (uses Bip39 module + SubtleCrypto)
+   *   12/15/18/21/24 → BIP-39  (uses Bip39 module + SubtleCrypto)
    *   13 → MyMonero legacy (sync, wrapped in a Promise)
    *   16 → Polyseed (uses Polyseed module + SubtleCrypto)
    *   25 → Standard Monero (sync, wrapped in a Promise)
    */
+  const BIP39_WORD_COUNTS = [12, 15, 18, 21, 24];
+
+  /**
+   * Formats whose wallet can be exported as a standard 25-word seed.
+   * The 25 words are just an encoding of the private spend key, and a
+   * restoring wallet derives the view key as sc_reduce32(Keccak(spend)).
+   * That rule holds for BIP-39, Polyseed and standard seeds (see
+   * deriveFromSeed), so the export restores the SAME address elsewhere.
+   * MyMonero 13-word is excluded: real MyMonero derives its view key from
+   * the un-reduced seed hash, so a 25-word export would not match it.
+   */
+  const EXPORTABLE_25 = ['standard', 'bip39', 'polyseed'];
+  function canExport25(seedFormat) {
+    return EXPORTABLE_25.indexOf(seedFormat || 'standard') >= 0;
+  }
+
+  /**
+   * Encode a private spend key (hex) as the standard 25-word mnemonic.
+   * Returns null if the wordlist isn't loaded.
+   */
+  function mnemonicFromSpendKey(spendKeyHex, lang) {
+    lang = lang || 'english';
+    if (typeof MoneroWordList === 'undefined' || !MoneroWordList.isLoaded(lang)) return null;
+    const reduced = MoneroEd25519.sc_reduce32(hexToBytes(spendKeyHex));
+    const dataWords = MoneroWordList.encodeBytes(lang, reduced);
+    return MoneroWordList.appendChecksum(lang, dataWords).join(' ');
+  }
+
   async function deriveFromAnyMnemonic(mnemonic, lang, network, passphrase) {
     const count = mnemonic.trim().split(/\s+/).length;
-    if (count === 12) return deriveFromBip39(mnemonic, passphrase, network);
+    if (BIP39_WORD_COUNTS.indexOf(count) >= 0) return deriveFromBip39(mnemonic, passphrase, network);
     if (count === 16) return deriveFromPolyseed(mnemonic, network);
     return deriveFromMnemonic(mnemonic, lang, network);
   }
@@ -305,6 +334,8 @@ const MoneroKeys = (function () {
     deriveFromPolyseed,
     deriveFromAnyMnemonic,
     deriveFromSpendKey,
+    mnemonicFromSpendKey,
+    canExport25,
     generateWallet,
     encodeAddress,
     bytesToHex,
