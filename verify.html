@@ -329,6 +329,11 @@ footer p{font-size:.7rem;color:var(--text-dim)}
         <!-- RESULTS -->
         <div class="results" id="results">
           <div class="result-match info" id="result-format"></div>
+          <div id="res-mym-note" style="display:none;font-size:.72rem;line-height:1.55;color:var(--text-dim);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px">
+            <strong style="color:var(--text)">13-word seeds were fixed on 3 Dec 2026.</strong>
+            If you opened this seed here before then and saw a different address, that was a bug — the address below is your real MyMonero wallet.
+            XMR sent to the old address is safe: paste the private spend key below into the <strong>Private Spend Key</strong> tab to get that wallet's 25-word seed.
+          </div>
 
           <div class="result-card" id="res-mnemonic-card" style="display:none;border-color:rgba(255,102,0,0.2);background:rgba(255,102,0,0.04)">
             <div class="result-label" style="color:var(--xmr)"><span id="res-mnemonic-title">Recovered 25-word Mnemonic</span> <button class="copy-btn" data-target="res-mnemonic">Copy</button></div>

@@ -1,5 +1,5 @@
 # monero-web build manifest
-# Generated 2026-12-03T11:20:57Z from commit 32eac55
+# Generated 2026-12-03T11:35:17Z from commit 6c5bd95
 #
 # Verify the live deployment matches a specific git tag with:
 #   git checkout v0.1.0
@@ -35,7 +35,7 @@ b780f029e218e4b7c7142cfdb2161f8fb30248da8f9c022619812bc9180e7d69  js/keccak256.j
 bd58e3375c547007a2c5b267609e3f629890c454bb48f03e8dd02464007a743c  js/lws-client.js
 9eee6ea1db393dfbd12bb06e4116d5c61f3c03aa75b4be3403d362857cde821a  js/monero-ed25519.js
 d5809ca4685de99f36ca8f14650ce73b1ed5abfa196a75a1d225a0e82ceb006d  js/monero-english-wordlist.js
-0d46bb1cdec83a9ef407b4f1bb5f200e0c141a9f57799d3eb5a00af15e6e86a9  js/monero-keys.js
+db1ff57d177c74453dd439d7c8dfabb75097a05c3e11fdbae2a06abe6fa8477b  js/monero-keys.js
 c12981f69fb709985eb27ff814a1e0c9258462426ef3873ab3551c16acc5b449  js/monero-rpc.js
 61de4120d2f95b8c781bdddf933ce499061aa1512ff66db766fe7bf13fe09159  js/monero-send.js
 36726c9b7d217caf379bc5d69c43480ffd90490ca2477ed51807544308d56426  js/monero-subaddress.js
@@ -53,9 +53,9 @@ a89e09d29278744721e647b205a9a85f6dd3622a1f0d2d4c3804333cf28e5061  js/polyseed.js
 5f5e2c80f5ba8b2b68d771fc44da7b5fd4a3e256526f78f985644f99e0df84c4  js/qrcodegen.js
 4695ae6ccba75eb2775e6eadab605cad283256ba1866fe78f458baf65b5a5f85  js/qr-scanner.js
 d1f721f6bcf4d59577cdec34aef9db81b98d5f41d7f5310a8b01c6c81cb96991  js/swap-popup.js
-d34f9e7061a72a34c21fd241b8fab3a53e77b4369c0b747c5946f42d0df86e53  js/verify-page.js
+075c88bb3c76dcf17cdce0ca18078f7ab466b6697d8d83047bc29f0161363d00  js/verify-page.js
 0d6c10b0b50d782d9a988cb2d90efb96f91f66618fbf06805193dd8a60722e04  js/wallet-vault.js
 d850119b0741454ca5e062d6cf0b0f154f21767b93e41999b84f126fe110e545  privacy.html
 c714dfc6f77f5ddfd2a7da150521b2de0e3a87e830fae9abb25d22a055362b67  _redirects
 0d9420d306fac28cf0bad566c4e042228e142cec35125f2450f49a5c6460bc93  self-host.html
-f5956bb08be254d2c71be99a4068de422f8cc0149e518b596dec4d4ae44e837d  verify.html
+643660d5b13d64797eab62885d3e170d19ded3b3503e79468a41e1c4bfdf2518  verify.html

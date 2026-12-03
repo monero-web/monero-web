@@ -28,14 +28,21 @@ const MoneroKeys = (function () {
    * @param {string} network - 'mainnet'|'testnet'|'stagenet'
    * @returns {Object}
    */
-  function deriveFromSeed(seedBytes, network) {
+  function deriveFromSeed(seedBytes, network, opts) {
     network = network || 'mainnet';
+    opts = opts || {};
     if (seedBytes.length !== 32) {
       throw new Error(`Seed must be 32 bytes, got ${seedBytes.length}`);
     }
 
     const privateSpendKey = MoneroEd25519.sc_reduce32(seedBytes);
-    const privateViewKey  = MoneroEd25519.sc_reduce32(Keccak256.hash(privateSpendKey));
+    // Standard wallets: view = H(reduced spend key). MyMonero 13-word wallets
+    // hash the UN-reduced 32-byte seed instead (mymonero-core-cpp,
+    // from_legacy16B_lw_seed). The two only agree when the seed is already
+    // < l (~1 in 16), so using the standard rule for 13-word seeds showed the
+    // wrong address for most MyMonero users (fixed 2026-12-03).
+    const viewSource      = opts.legacyMyMonero ? seedBytes : privateSpendKey;
+    const privateViewKey  = MoneroEd25519.sc_reduce32(Keccak256.hash(viewSource));
     const publicSpendKey  = MoneroEd25519.scalarmultBase(privateSpendKey);
     const publicViewKey   = MoneroEd25519.scalarmultBase(privateViewKey);
 
@@ -152,7 +159,7 @@ const MoneroKeys = (function () {
       );
     }
 
-    const result = deriveFromSeed(seed, network);
+    const result = deriveFromSeed(seed, network, { legacyMyMonero: count === 13 });
     result.wordCount = count;
     result.seedFormat = (count === 13) ? 'mymonero' : 'standard';
     result.seedHex = bytesToHex(seed);

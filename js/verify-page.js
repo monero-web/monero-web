@@ -374,6 +374,11 @@ document.addEventListener('DOMContentLoaded', () => {
       formatEl.textContent = '◆ Derived from private spend key';
     }
 
+    // MyMonero 13-word derivation was fixed 2026-12-03 (see monero-keys.js);
+    // tell returning users why their address may differ from before.
+    const mymNote = document.getElementById('res-mym-note');
+    if (mymNote) mymNote.style.display = (keys.seedFormat === 'mymonero') ? 'block' : 'none';
+
     // Store keys for Open Wallet button
     window._derivedKeys = keys;
 
